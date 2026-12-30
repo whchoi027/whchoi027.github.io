@@ -1,0 +1,54 @@
+name: Deploy homepage
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: GitHub-hosted runner
+        type: choice
+        default: ubuntu-24.04-arm
+        options:
+          - ubuntu-24.04-arm
+          - ubuntu-24.04
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: homepage-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ${{ inputs.runner == 'ubuntu-24.04' && 'ubuntu-24.04' || 'ubuntu-24.04-arm' }}
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: https://whchoi027.github.io/home/
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check and stage public files
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in index.html robots.txt home/{,cv/,research/,travel/,blog/}index.html home/{CV.pdf,profile.jpg,sitemap.xml,site.css,pages.js}; do
+            test -s "$file" || { echo "::error::Missing $file"; exit 1; }
+          done
+          test -z "$(find home -type l -print -quit)"
+          mkdir _site
+          cp -R index.html robots.txt home _site/
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+
+      - name: Publish to GitHub Pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
