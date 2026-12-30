@@ -8,8 +8,9 @@ on:
       runner:
         description: GitHub-hosted runner
         type: choice
-        default: ubuntu-24.04-arm
+        default: ubuntu-slim
         options:
+          - ubuntu-slim
           - ubuntu-24.04-arm
           - ubuntu-24.04
 
@@ -25,7 +26,7 @@ concurrency:
 jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
-    runs-on: ${{ inputs.runner == 'ubuntu-24.04' && 'ubuntu-24.04' || 'ubuntu-24.04-arm' }}
+    runs-on: ${{ inputs.runner || 'ubuntu-slim' }}
     timeout-minutes: 15
     environment:
       name: github-pages
