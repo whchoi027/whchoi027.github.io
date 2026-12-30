@@ -175,6 +175,8 @@ html:has(.visitor-preview){scrollbar-gutter:auto}
 .out {text-decoration:underline;text-decoration-color:var(--strong);text-underline-offset:4px}
 .out svg {display:inline;vertical-align:-1px}
 .related {display:flex;gap:9px;font-size:.9rem;line-height:1.45;margin-top:5px;font-weight:580;text-underline-offset:3px}
+.related,.related>span {min-width:0;max-width:100%}
+:is(h1,h3,.item-title,.related) .katex {font-size:1.05em;letter-spacing:normal}
 .cv-name {border-bottom:1px solid var(--border);padding-bottom:20px}
 .group-title {margin:36px 0 10px}
 .blog-row {grid-template-columns:minmax(100px,17%) minmax(0,1fr) 24px;align-items:start}
@@ -242,6 +244,10 @@ select {appearance:none;background-image:linear-gradient(45deg, transparent 50%,
 .academic-item {display:grid;grid-template-columns:minmax(0,1fr) max-content}
 .academic-item h3 {word-break:keep-all;overflow-wrap:break-word}
 .academic-item>.secondary {white-space:nowrap}
+.title-field label {margin-bottom:4px}
+.title-field code {font-size:1em;font-weight:600}
+#title-preview {padding:10px 0 4px}
+#title-preview h3 {margin-top:3px}
 .eyebrow {margin-bottom:5px}
 .moderate {border-bottom:1px solid var(--border)}
 #preview{width:min(760px,96%);padding:22px 4%;max-height:90dvh;border-radius:12px}
