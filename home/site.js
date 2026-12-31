@@ -40,19 +40,31 @@ function bindVisitorPreview(preview){
   scroll.scrollTop=progress*(scroll.scrollHeight-scroll.clientHeight);
  });
 }
-function bindPage(){
- const visitor=document.querySelector('.visitor-preview');
- if(visitor)bindVisitorPreview(visitor);
- const tabs=[...document.querySelectorAll('.feeds [role=tab]')];
+let feedObserver;
+function bindFeedTabs(list,selectedId){
+ feedObserver?.disconnect();
+ if(!list)return;
+ const tabs=[...list.querySelectorAll('[role=tab]')];
+ const indicator=list.querySelector('.tab-indicator');
+ let active=tabs.find(tab=>tab.id===selectedId)||tabs[0];
+ function alignIndicator(){
+  if(!indicator)return;
+  indicator.style.left=active.offsetLeft+'px';
+  indicator.style.width=active.offsetWidth+'px';
+  indicator.hidden=false;
+ }
  function chooseTab(current){
+  active=current;
   for(const tab of tabs){
    const selected=tab===current;
    tab.setAttribute('aria-selected',String(selected));
    tab.tabIndex=selected?0:-1;
    document.getElementById(tab.getAttribute('aria-controls')).hidden=!selected;
   }
+  alignIndicator();
  }
  for(const [i,tab] of tabs.entries()){
+  tab.dataset.label=tab.textContent;
   tab.addEventListener('click',()=>chooseTab(tab));
   tab.addEventListener('keydown',event=>{
    const keys={Home:0,End:tabs.length-1,ArrowRight:(i+1)%tabs.length,ArrowLeft:(i+tabs.length-1)%tabs.length};
@@ -63,6 +75,16 @@ function bindPage(){
    next.focus({preventScroll:true});
   });
  }
+ chooseTab(active);
+ if(window.ResizeObserver){
+  feedObserver=new ResizeObserver(alignIndicator);
+  for(const element of [list,...tabs])feedObserver.observe(element);
+ }
+}
+function bindPage(selectedTabId){
+ const visitor=document.querySelector('.visitor-preview');
+ if(visitor)bindVisitorPreview(visitor);
+ bindFeedTabs(document.querySelector('.feeds [role=tablist]'),selectedTabId);
  const form=document.querySelector('#comment-form');
  if(form){
   if(visitor){

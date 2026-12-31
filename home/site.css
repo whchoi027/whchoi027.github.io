@@ -132,14 +132,15 @@ html:has(.visitor-preview){scrollbar-gutter:auto}
 .geometry g{transform:rotate(-24deg);transition:transform .65s cubic-bezier(.15,.83,.3,1)}
 .no-posts{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;min-height:150px}
 .feeds{margin-top:30px}
-.feeds [role=tablist]{display:flex;gap:26px;border-bottom:1px solid var(--border)}
-.feeds [role=tab]{min-height:48px;position:relative;font-size:1.125rem;letter-spacing:-.03em;font-weight:520;
- color:color-mix(in srgb,var(--fg) 82%,var(--bg));transition:color .15s}
-.feeds [role=tab]::after{content:'';position:absolute;height:3px;bottom:-1px;left:0;right:0;background:var(--accent);transform:scaleX(0);transition:transform .18s ease-out}
+.feeds [role=tablist]{position:relative;display:flex;gap:26px;border-bottom:1px solid var(--border)}
+.feeds [role=tab]{min-height:48px;font-size:1.125rem;letter-spacing:-.03em;font-weight:520;
+ color:color-mix(in srgb,var(--fg) 82%,var(--bg));transition:color 200ms ease}
+/* Reserve the bold label width so neither tab shifts when selection changes. */
+.feeds [role=tab]::before{content:attr(data-label);display:block;height:0;visibility:hidden;font-weight:725}
 .feeds [role=tab][aria-selected=true]{font-weight:725;color:var(--fg)}
-.feeds [role=tab][aria-selected=true]::after{transform:scaleX(1)}
 .feeds [role=tab]:hover{color:var(--fg)}
-.feeds [role=tab]:hover::after{transform:scaleX(1)}
+.feeds .tab-indicator{position:absolute;bottom:-1px;height:3px;border-radius:2px;pointer-events:none;
+ background:var(--accent);transition:left 240ms ease-out,width 240ms ease-out}
 .feeds [role=tabpanel] {min-height:180px}
 .feeds .more{font-size:.94rem;text-decoration:underline;text-underline-offset:5px}
 .backup{border-top:1px solid var(--border);margin-top:36px;padding:20px 0}
@@ -330,7 +331,7 @@ select {appearance:none;background-image:linear-gradient(45deg, transparent 50%,
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{
  :root,:root[data-theme]{--fg:#191817;--bg:white;color-scheme:light}
- .rail,footer,.preview-tools,.cv-download,button,dialog,.comments,.back,.skip{display:none!important}
+ .rail,footer,.preview-tools,.cv-download,button,.tab-indicator,dialog,.comments,.back,.skip{display:none!important}
  .visitor-preview,.preview-stage,.visitor-preview .preview-stage .preview-screen,.preview-scroll{display:block;width:auto;min-width:0;height:auto;overflow:visible;box-shadow:none;container-type:normal;zoom:1!important}
  .shell{display:block;width:100%;padding:0}
  .record{break-inside:avoid;padding:12px 0;grid-template-columns:158px minmax(0,1fr)}

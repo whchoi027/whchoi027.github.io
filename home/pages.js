@@ -89,8 +89,7 @@ async function latest(){
     document.querySelector('meta[property="og:description"]').content=view.description;
    }
   }
-  bindPage();
-  if(selected)document.getElementById(selected)?.click();
+  bindPage(selected);
   if(focused)document.getElementById(focused)?.focus({preventScroll:true});
   if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView();
  }catch{
