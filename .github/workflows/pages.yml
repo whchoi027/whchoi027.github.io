@@ -14,23 +14,24 @@ on:
           - ubuntu-24.04-arm
           - ubuntu-24.04
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+permissions: {}
 
 concurrency:
   group: homepage-production
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
     runs-on: ${{ inputs.runner || 'ubuntu-slim' }}
     timeout-minutes: 15
-    environment:
-      name: github-pages
-      url: https://whchoi027.github.io/home/
+    # Full reruns create a new archive. Retrying just deploy reuses this output.
+    env:
+      ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+    outputs:
+      artifact_name: ${{ env.ARTIFACT_NAME }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -49,7 +50,21 @@ jobs:
 
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
+          name: ${{ env.ARTIFACT_NAME }}
           path: _site
 
+  deploy:
+    needs: build
+    runs-on: ${{ inputs.runner || 'ubuntu-slim' }}
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: https://whchoi027.github.io/home/
+    steps:
       - name: Publish to GitHub Pages
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact_name }}
