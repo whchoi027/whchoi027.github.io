@@ -10,6 +10,16 @@
   color-scheme: light;
 }
 :root[data-theme=dark] { --bg:#3d3935; --fg:#d9d9d6; color-scheme:dark; }
+/* Keep the old page opaque behind the expanding new theme in both directions. */
+:root.theme-iris::view-transition{pointer-events:none}
+:root.theme-iris::view-transition-old(root),
+:root.theme-iris::view-transition-new(root){animation:none;mix-blend-mode:normal}
+:root.theme-iris::view-transition-new(root){z-index:1;animation:theme-reveal 560ms cubic-bezier(.42,0,.18,1) both}
+:root.theme-iris .rail :is(a,button),:root.theme-iris .feeds [role=tab]{transition:none}
+@keyframes theme-reveal{
+ from{clip-path:circle(0px at var(--iris-origin))}
+ to{clip-path:circle(var(--iris-radius) at var(--iris-origin))}
+}
 * {box-sizing:border-box}
 [hidden] {display:none!important}
 /* The site and the visitor frame use the same responsive breakpoints. */
@@ -131,7 +141,8 @@ html:has(.visitor-preview){scrollbar-gutter:auto}
 .geometry{width:80px;overflow:visible}
 .geometry g{transform:rotate(-24deg);transition:transform .65s cubic-bezier(.15,.83,.3,1)}
 .no-posts{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;min-height:150px}
-.feeds{margin-top:30px}
+.feeds{margin-top:30px;touch-action:pan-y pinch-zoom}
+.visitor-preview[data-device=mobile] .feeds{user-select:none}
 .feeds [role=tablist]{position:relative;display:flex;gap:26px;border-bottom:1px solid var(--border)}
 .feeds [role=tab]{min-height:48px;font-size:1.125rem;letter-spacing:-.03em;font-weight:520;
  color:color-mix(in srgb,var(--fg) 82%,var(--bg));transition:color 200ms ease}
@@ -329,6 +340,9 @@ select {appearance:none;background-image:linear-gradient(45deg, transparent 50%,
  .intro {padding-top:20px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){
+ :root.theme-iris::view-transition-new(root){animation:none}
+}
 @media print{
  :root,:root[data-theme]{--fg:#191817;--bg:white;color-scheme:light}
  .rail,footer,.preview-tools,.cv-download,button,.tab-indicator,dialog,.comments,.back,.skip{display:none!important}

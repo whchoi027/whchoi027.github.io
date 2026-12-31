@@ -40,6 +40,67 @@ function bindVisitorPreview(preview){
   scroll.scrollTop=progress*(scroll.scrollHeight-scroll.clientHeight);
  });
 }
+function bindFeedSwipe(feeds,switchBy){
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let drag,blockClick=false;
+ function settle(panel,offset){
+  panel.style.removeProperty('transform');
+  if(offset && !reduced.matches){
+   panel.animate?.([{transform:'translateX('+offset+'px)'},{transform:'translateX(0)'}],
+    {duration:220,easing:'ease-out'});
+  }
+ }
+ function cancel(){
+  if(drag)settle(drag.panel,drag.offset);
+  drag=null;
+ }
+ feeds.addEventListener('pointerdown',event=>{
+  cancel();
+  blockClick=false;
+  if(!event.isPrimary){blockClick=true;return;}
+  if(event.button!==0)return;
+  // Mouse dragging is only enabled inside the author's simulated phone.
+  const preview=event.pointerType==='mouse' && feeds.closest('.visitor-preview[data-device=mobile]');
+  if(event.pointerType!=='touch' && !preview)return;
+  drag={id:event.pointerId,x:event.clientX,y:event.clientY,offset:0,
+   panel:feeds.querySelector('[role=tabpanel]:not([hidden])')};
+  if(preview)event.target.setPointerCapture?.(event.pointerId);
+ });
+ feeds.addEventListener('dragstart',event=>{if(drag)event.preventDefault();});
+ feeds.addEventListener('pointermove',event=>{
+  if(!drag || event.pointerId!==drag.id)return;
+  const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<10)return;
+  blockClick=true;
+  if(Math.abs(dy)>=Math.abs(dx))return cancel();
+  if(reduced.matches)return;
+  drag.offset=Math.max(-16,Math.min(16,dx*.25));
+  drag.panel.style.transform='translateX('+drag.offset+'px)';
+ });
+ feeds.addEventListener('pointerup',event=>{
+  if(!drag || event.pointerId!==drag.id)return;
+  const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+  if(Math.max(Math.abs(dx),Math.abs(dy))>=10)blockClick=true;
+  const threshold=Math.min(64,Math.max(36,feeds.clientWidth*.12));
+  if(Math.abs(dx)<threshold || Math.abs(dx)<Math.abs(dy)*1.5)return cancel();
+  const step=dx<0?1:-1;
+  const {panel,offset}=drag;
+  drag=null;
+  const next=switchBy(step);
+  settle(panel,next?0:offset);
+  if(next)settle(next,step*16);
+ });
+ for(const type of ['pointercancel','lostpointercapture']){
+  feeds.addEventListener(type,event=>{if(drag?.id===event.pointerId)cancel();});
+ }
+ // Some browsers synthesize a click on the link where a swipe started.
+ feeds.addEventListener('click',event=>{
+  if(!blockClick || event.detail===0)return;
+  blockClick=false;
+  event.preventDefault();
+  event.stopPropagation();
+ },true);
+}
 let feedObserver;
 function bindFeedTabs(list,selectedId){
  feedObserver?.disconnect();
@@ -76,6 +137,15 @@ function bindFeedTabs(list,selectedId){
   });
  }
  chooseTab(active);
+ const feeds=list.closest('.feeds');
+ bindFeedSwipe(feeds,step=>{
+  const next=tabs[tabs.indexOf(active)+step];
+  if(!next)return;
+  const moveFocus=feeds.contains(document.activeElement);
+  chooseTab(next);
+  if(moveFocus)next.focus({preventScroll:true});
+  return document.getElementById(next.getAttribute('aria-controls'));
+ });
  if(window.ResizeObserver){
   feedObserver=new ResizeObserver(alignIndicator);
   for(const element of [list,...tabs])feedObserver.observe(element);
