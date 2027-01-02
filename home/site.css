@@ -68,8 +68,24 @@ svg{display:block;flex-shrink:0}
  transition:background-color .16s,box-shadow .16s,color .16s
 }
 .rail nav a[aria-current] {
- color:var(--accent);background:var(--tile);
+ color:var(--accent)
+}
+.rail nav a[aria-current]::before {
+ content:"";position:absolute;inset:0;border-radius:inherit;background:var(--tile);pointer-events:none;
  box-shadow:0 1px 3px rgb(26 22 17 / 9%),0 1px 1px rgb(26 22 17 / 5%)
+}
+.rail nav a svg {position:relative;z-index:1}
+@media(prefers-reduced-motion:no-preference){
+ .rail nav a.rail-moving::before {animation:rail-slide 525ms backwards}
+ .rail nav a svg {transition:transform .3s ease-out}
+ @media(hover:hover){
+  .rail nav a:hover svg {transform:scale(1.08)}
+ }
+}
+@keyframes rail-slide {
+ from {transform:translate(var(--rail-x),var(--rail-y));animation-timing-function:cubic-bezier(.22,.62,.3,1)}
+ 62% {transform:translate(calc(-.035 * var(--rail-x)),calc(-.035 * var(--rail-y)));animation-timing-function:ease-in-out}
+ to {transform:translate(0,0)}
 }
 .theme-toggle {border:1px solid var(--border);border-radius:50%}
 .rail :focus-visible {outline-color:var(--fg);outline-offset:2px}
@@ -269,7 +285,7 @@ select {appearance:none;background-image:linear-gradient(45deg, transparent 50%,
 .text-btn {text-decoration:underline;font-size:.9rem}
 .invalid{border-bottom:2px solid var(--accent)}
 @media(hover:hover){
- .rail nav a:not([aria-current]):hover,.theme-toggle:hover {background:var(--bg);color:var(--fg)}
+ .rail nav a:not([aria-current]):hover,.theme-toggle:hover {color:var(--fg)}
  .theme-toggle:hover {background:var(--tray);border-color:var(--strong)}
  .rail :hover>.hint {opacity:1;visibility:visible;transform:none}
  .secondary:hover,.filters a:not([aria-current]):hover {background:var(--hover)}

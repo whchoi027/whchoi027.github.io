@@ -210,3 +210,23 @@ function bindPage(selectedTabId){
  }
 }
 bindPage();
+
+// Measure both icons in the current layout so the same motion works on mobile.
+function slideRailSelection(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const active=document.querySelector('.rail nav a[aria-current="page"]');
+ const activation=window.navigation?.activation;
+ const source=activation?activation.from?.url:document.referrer;
+ if(!active||!source||activation?.navigationType==='reload')return;
+ const url=new URL(source);
+ if(url.origin!==location.origin)return;
+ const previous=[...active.parentElement.querySelectorAll('a')].find(link=>link.pathname===url.pathname);
+ if(!previous||previous===active)return;
+ const start=previous.getBoundingClientRect(),end=active.getBoundingClientRect();
+ active.style.setProperty('--rail-x',(start.left-end.left)+'px');
+ active.style.setProperty('--rail-y',(start.top-end.top)+'px');
+ active.classList.add('rail-moving');
+}
+slideRailSelection();
+addEventListener('pagehide',()=>document.querySelector('.rail-moving')?.classList.remove('rail-moving'));
+addEventListener('pageshow',event=>{if(event.persisted)slideRailSelection();});
